@@ -28,6 +28,7 @@
 
 ## Conventions
 - Commit message format: `[<Prefix 2 ตัว>-<TaskNo ≥3 หลัก>][Summarize Feature Name] <Task summary>` — prefix โปรเจกต์นี้ = `CA`, TaskNo เริ่ม `001` นับต่อเนื่องต่อ task (เช่น `[CA-001][Visualization Loop] add activity reader service`); commits เดิมก่อนกติกานี้ไม่ต้อง retroactive
+- Version control: ใช้ **gitflow** เสมอ — `main` (production) / `develop` (integration) / `feature/CA-<NNN>-<slug>` / `release/*` / `hotfix/*`; งาน feature ทุกชิ้นแตก `feature/...` จาก `develop` แล้ว merge กลับ `develop`, **ห้าม commit ตรงเข้า `main`**; จัดการผ่าน gitflow-manager agent หรือ `/gitflow` skill
 - Clean arch guard: `core/` ห้าม `import tauri::` — บังคับผ่าน review ทุกครั้ง
 - Tests 3 ชั้นต่อ feature: core unit (`cargo test`) / command (`tauri::test`) / frontend (`mockIPC` + vitest) — macOS E2E ceiling = mockIPC
 - **ห้ามใช้ `create-tauri-app -f` หรือ scaffold force ใดๆ ใน repo ที่มีไฟล์แล้ว** (เหตุการณ์จริง: ลบ CLAUDE.md + docs/ ทิ้ง) — ใช้ temp-dir + move-in เสมอ
