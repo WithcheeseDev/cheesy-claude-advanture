@@ -1,6 +1,6 @@
-mod commands;
-mod core;
-mod error;
+pub mod commands;
+pub mod core;
+pub mod error;
 
 use std::sync::Mutex;
 
