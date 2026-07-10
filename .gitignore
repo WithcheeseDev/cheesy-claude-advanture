@@ -25,3 +25,6 @@ dist-ssr
 
 # Claude Code agent memory
 .claude/
+
+# Test coverage output
+coverage

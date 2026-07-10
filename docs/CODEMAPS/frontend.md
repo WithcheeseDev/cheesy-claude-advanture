@@ -22,5 +22,5 @@ src/__tests__/workflow.mockipc.test.ts   Tier 3: @tauri-apps/api/mocks mockIPC()
 - `vite.config.ts` — `envPrefix: ["VITE_"]` (only VITE_ vars exposed to client).
 - `vitest.config.ts` — jsdom env, includes `src/**/*.test.{ts,tsx}`.
 
-**Tests:** `npx vitest run` (or `npm run test`). mockIPC is the practical E2E ceiling on macOS (WKWebView WebDriver unsupported).
+**Tests:** `bun run test` (vitest; not `bun test`). mockIPC is the practical E2E ceiling on macOS (WKWebView WebDriver unsupported).
 <!-- AUTO-GENERATED -->

@@ -16,7 +16,7 @@
 **Out-of-scope:** multiplayer · save-cloud · mobile
 
 ## Tech Direction
-- Tauri v2.11 + React 19 + Vite 7 + TS (ลงแล้ว)
+- Tauri v2.11 + React 19 + Vite 7 + TS (ลงแล้ว) — package manager = **bun** (lockfile `bun.lock`)
 - Two-layer clean architecture (ลงแล้ว): `main.rs` shim → `lib.rs` (composition root, single `invoke_handler`, `.manage()`) → `commands/<domain>.rs` → `core/<domain>_service.rs` + `error.rs` — `core/` ห้าม `import tauri::` เด็ดขาด
 - IPC: `Result<T, Error>` (thiserror + Serialize, tagged `{kind, message}`), ชื่อ command = snake_case ตรงตาม Rust fn (Tauri ไม่แปลงชื่อ command — แปลงแค่ arg keys), payload fields camelCase
 - **Step-2 guideline:** requirement คือ live latency ≤2s จาก event ลงไฟล์ → เห็นในแอป; mechanism (polling vs file watcher/notify + `app.emit()`) **ให้ architect ของทีม step 2 ตัดสิน** — direction ไม่ล็อค; event emission อยู่ที่ boundary (commands layer) เท่านั้น เพื่อคง `core/` pure; ถ้า lock ถูกถือข้าม `.await` เมื่อไร เปลี่ยน `std::sync::Mutex` → `tokio::sync::Mutex` ตามที่ architecture doc flag ไว้
@@ -31,6 +31,7 @@
 - Version control: ใช้ **gitflow** เสมอ — `main` (production) / `develop` (integration) / `feature/CA-<NNN>-<slug>` / `release/*` / `hotfix/*`; งาน feature ทุกชิ้นแตก `feature/...` จาก `develop` แล้ว merge กลับ `develop`, **ห้าม commit ตรงเข้า `main`**; จัดการผ่าน gitflow-manager agent หรือ `/gitflow` skill
 - Clean arch guard: `core/` ห้าม `import tauri::` — บังคับผ่าน review ทุกครั้ง
 - Tests 3 ชั้นต่อ feature: core unit (`cargo test`) / command (`tauri::test`) / frontend (`mockIPC` + vitest) — macOS E2E ceiling = mockIPC
+- ใช้ **bun** แทน npm เสมอ: `bun install` / `bun run tauri dev` / `bun run build` — frontend tests ต้องใช้ `bun run test` (vitest) **ห้าม `bun test`** (นั่นคือ test runner ของ bun เอง คนละตัว)
 - **ห้ามใช้ `create-tauri-app -f` หรือ scaffold force ใดๆ ใน repo ที่มีไฟล์แล้ว** (เหตุการณ์จริง: ลบ CLAUDE.md + docs/ ทิ้ง) — ใช้ temp-dir + move-in เสมอ
 
 <!-- /AUTO-GENERATED: Project Direction -->

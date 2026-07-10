@@ -12,7 +12,7 @@ Tauri v2.11 desktop app (native Mac window) to visualize collab-team working flo
 
 **Top-level layout**
 ```
-package.json        npm scripts (dev/build/preview/tauri/test)
+package.json        bun scripts (dev/build/preview/tauri/test)
 index.html          Vite entry
 vite.config.ts      envPrefix ["VITE_"]
 vitest.config.ts    jsdom, src/**/*.test.{ts,tsx}
@@ -22,9 +22,9 @@ src-tauri/           Rust      → docs/CODEMAPS/src-tauri.md
 ```
 
 **Build / run**
-- Dev: `npm run tauri dev` (full app) · `npm run dev` (Vite only)
-- Build: `npm run build` (`tsc && vite build`) · `npm run tauri build`
-- Frontend tests: `npx vitest run` (a.k.a. `npm run test`)
+- Dev: `bun run tauri dev` (full app) · `bun run dev` (Vite only)
+- Build: `bun run build` (`tsc && vite build`) · `bun run tauri build`
+- Frontend tests: `bun run test` (vitest; not `bun test`)
 - Rust tests: `cargo test` (from `src-tauri/`)
 
 **Git state:** 3 commits — `[CA-001][Tauri Init] scaffold` (6a4f6c6) → `[CA-001][Tauri Init] expose modules` (823ea8e) → `[CA-001][Tauri Init] 3-tier suite` (ab083cc). Commit format: `[CA-NNN][Feature] summary`.
