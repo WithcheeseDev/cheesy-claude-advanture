@@ -78,12 +78,66 @@ describe("SplashScreen", () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it("falls back to the poster and calls onDone when autoplay is blocked", async () => {
-    window.HTMLMediaElement.prototype.play = vi.fn().mockRejectedValue(new Error("blocked"));
+  it("attempts unmuted playback first", () => {
+    const onDone = vi.fn();
+
+    const { container } = render(<SplashScreen onDone={onDone} />);
+    const video = container.querySelector("video") as HTMLVideoElement;
+
+    expect(video.muted).toBe(false);
+    expect(vi.mocked(window.HTMLMediaElement.prototype.play)).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries muted playback when unmuted autoplay is rejected", async () => {
+    let callCount = 0;
+    window.HTMLMediaElement.prototype.play = vi.fn().mockImplementation(() => {
+      callCount += 1;
+      return callCount === 1 ? Promise.reject(new Error("blocked")) : Promise.resolve(undefined);
+    });
+    const onDone = vi.fn();
+
+    const { container } = render(<SplashScreen onDone={onDone} />);
+    const video = container.querySelector("video") as HTMLVideoElement;
+
+    await waitFor(() => expect(vi.mocked(window.HTMLMediaElement.prototype.play)).toHaveBeenCalledTimes(2));
+
+    expect(video.muted).toBe(true);
+    expect(container.querySelector("img.splash-poster")).toBeNull();
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it("does not retry muted playback after the component unmounts", async () => {
+    let rejectPlay: (reason: unknown) => void = () => {};
+    const playMock = vi.fn().mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectPlay = reject;
+        }),
+    );
+    window.HTMLMediaElement.prototype.play = playMock;
+    const onDone = vi.fn();
+
+    const { container, unmount } = render(<SplashScreen onDone={onDone} />);
+    const video = container.querySelector("video") as HTMLVideoElement;
+
+    unmount();
+    await act(async () => {
+      rejectPlay(new Error("blocked"));
+      await Promise.resolve();
+    });
+
+    expect(playMock).toHaveBeenCalledTimes(1);
+    expect(video.muted).toBe(false);
+  });
+
+  it("falls back to the poster and calls onDone when both unmuted and muted autoplay are blocked", async () => {
+    const playMock = vi.fn().mockRejectedValue(new Error("blocked"));
+    window.HTMLMediaElement.prototype.play = playMock;
     const onDone = vi.fn();
 
     const { container } = render(<SplashScreen onDone={onDone} />);
 
+    await waitFor(() => expect(playMock).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(container.querySelector("img.splash-poster")).not.toBeNull());
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1), {
       timeout: REDUCED_MOTION_DISPLAY_MS + 500,
