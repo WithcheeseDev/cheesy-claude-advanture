@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import SplashScreen from "./components/splash/SplashScreen";
 import "./App.css";
 
 interface AppInfo {
@@ -29,6 +30,7 @@ function isIpcError(value: unknown): value is IpcError {
 }
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [teamRuns, setTeamRuns] = useState<TeamRun[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +61,10 @@ function App() {
       isMounted = false;
     };
   }, []);
+
+  if (showSplash) {
+    return <SplashScreen onDone={() => setShowSplash(false)} />;
+  }
 
   return (
     <main className="container">
