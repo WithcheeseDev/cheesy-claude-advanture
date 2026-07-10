@@ -48,19 +48,27 @@ export default function SplashScreen({ onDone }: SplashScreenProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usePosterOnly]);
 
-  // Attempt playback; fall back to poster if the browser blocks autoplay.
+  // Attempt unmuted playback first; retry muted if that's blocked; fall back
+  // to the poster if the browser blocks autoplay even when muted.
   useEffect(() => {
     if (reducedMotion || finishedRef.current) return;
 
     const video = videoRef.current;
     if (!video) return;
 
-    try {
-      video.play()?.catch(() => {
+    const retryMuted = () => {
+      video.muted = true;
+      try {
+        video.play()?.catch(() => setPosterFallback(true));
+      } catch {
         setPosterFallback(true);
-      });
+      }
+    };
+
+    try {
+      video.play()?.catch(retryMuted);
     } catch {
-      setPosterFallback(true);
+      retryMuted();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion]);
@@ -80,7 +88,6 @@ export default function SplashScreen({ onDone }: SplashScreenProps) {
           src={VIDEO_SRC}
           poster={POSTER_SRC}
           autoPlay
-          muted
           playsInline
           onEnded={finish}
           onError={finish}
