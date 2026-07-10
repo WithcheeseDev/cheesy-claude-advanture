@@ -106,6 +106,30 @@ describe("SplashScreen", () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 
+  it("does not retry muted playback after the component unmounts", async () => {
+    let rejectPlay: (reason: unknown) => void = () => {};
+    const playMock = vi.fn().mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectPlay = reject;
+        }),
+    );
+    window.HTMLMediaElement.prototype.play = playMock;
+    const onDone = vi.fn();
+
+    const { container, unmount } = render(<SplashScreen onDone={onDone} />);
+    const video = container.querySelector("video") as HTMLVideoElement;
+
+    unmount();
+    await act(async () => {
+      rejectPlay(new Error("blocked"));
+      await Promise.resolve();
+    });
+
+    expect(playMock).toHaveBeenCalledTimes(1);
+    expect(video.muted).toBe(false);
+  });
+
   it("falls back to the poster and calls onDone when both unmuted and muted autoplay are blocked", async () => {
     const playMock = vi.fn().mockRejectedValue(new Error("blocked"));
     window.HTMLMediaElement.prototype.play = playMock;

@@ -56,11 +56,18 @@ export default function SplashScreen({ onDone }: SplashScreenProps) {
     const video = videoRef.current;
     if (!video) return;
 
+    let cancelled = false;
+
     const retryMuted = () => {
+      if (cancelled || finishedRef.current) return;
       video.muted = true;
       try {
-        video.play()?.catch(() => setPosterFallback(true));
+        video.play()?.catch(() => {
+          if (cancelled || finishedRef.current) return;
+          setPosterFallback(true);
+        });
       } catch {
+        if (cancelled || finishedRef.current) return;
         setPosterFallback(true);
       }
     };
@@ -70,6 +77,10 @@ export default function SplashScreen({ onDone }: SplashScreenProps) {
     } catch {
       retryMuted();
     }
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion]);
 
